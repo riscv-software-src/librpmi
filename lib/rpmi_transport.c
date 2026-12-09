@@ -33,6 +33,12 @@ rpmi_bool_t rpmi_transport_is_empty(struct rpmi_transport *trans,
 		return false;
 	}
 
+	if (!trans->is_p2a_channel && qtype >= RPMI_QUEUE_P2A_REQ) {
+		DPRINTF("%s: %s: p2a channel not available, invalid qtype %d\n",
+			__func__, trans->name, qtype);
+		return false;
+	}
+
 	rpmi_env_lock(trans->lock);
 	ret = __rpmi_transport_is_empty(trans, qtype);
 	rpmi_env_unlock(trans->lock);
@@ -58,6 +64,12 @@ rpmi_bool_t rpmi_transport_is_full(struct rpmi_transport *trans,
 
 	if (qtype >= RPMI_QUEUE_MAX) {
 		DPRINTF("%s: %s: invalid qtype %d\n", __func__, trans->name, qtype);
+		return true;
+	}
+
+	if (!trans->is_p2a_channel && qtype >= RPMI_QUEUE_P2A_REQ) {
+		DPRINTF("%s: %s: p2a channel not available, invalid qtype %d\n",
+			__func__, trans->name, qtype);
 		return true;
 	}
 
