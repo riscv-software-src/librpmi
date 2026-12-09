@@ -36,6 +36,7 @@ This document tracks librpmi's implementation status against the RISC-V Platform
 | 0x000E | LOGGING | ✅ Complete | ✅ Complete | N/A |
 | 0x000F | SYSTEM_IRQ | ❌ N/A | ❌ N/A | Not implemented |
 | 0x0010 | TEE | ❌ N/A | ❌ N/A | Not implemented |
+| 0x0011 | TELEMETRY | ❌ N/A | ❌ N/A | Not implemented |
 
 ## Status Definitions
 
