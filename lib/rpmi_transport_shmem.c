@@ -105,6 +105,11 @@ static enum rpmi_error shmem_enqueue(struct rpmi_transport *trans,
 		return RPMI_ERR_FAILED;
 	}
 	tailidx = rpmi_to_le32(tailidx);
+	if (tailidx >= data_slots) {
+		DPRINTF("%s: %s: invalid tail index %u for qtype %d\n",
+			__func__, trans->name, tailidx, qtype);
+		return RPMI_ERR_FAILED;
+	}
 
 	rc = rpmi_shmem_write(shmem, queue_base + ((tailidx + 2) * trans->slot_size),
 			      msg, msg_size);
@@ -144,6 +149,11 @@ static enum rpmi_error shmem_dequeue(struct rpmi_transport *trans,
 		return RPMI_ERR_FAILED;
 	}
 	headidx = rpmi_to_le32(headidx);
+	if (headidx >= data_slots) {
+		DPRINTF("%s: %s: invalid head index %u for qtype %d\n",
+			__func__, trans->name, headidx, qtype);
+		return RPMI_ERR_FAILED;
+	}
 
 	rc = rpmi_shmem_read(shmem, queue_base + ((headidx + 2) * trans->slot_size),
 			     out_msg, trans->slot_size);
@@ -198,7 +208,8 @@ struct rpmi_transport *rpmi_transport_shmem_create(const char *name,
 			return NULL;
 
 		/* Shared memory size MUST be enough to accommodate all queues */
-		if (rpmi_shmem_size(shmem) < (2 * (a2p_req_queue_size + p2a_req_queue_size)))
+		if (rpmi_shmem_size(shmem) <
+		    (2 * ((rpmi_uint64_t)a2p_req_queue_size + p2a_req_queue_size)))
 			return NULL;
 	}
 	else { /* only a2p req and p2a ack queue */
@@ -212,7 +223,7 @@ struct rpmi_transport *rpmi_transport_shmem_create(const char *name,
 			return NULL;
 
 		/* Shared memory size MUST be enough to accommodate all queues */
-		if (rpmi_shmem_size(shmem) < (2 * a2p_req_queue_size))
+		if (rpmi_shmem_size(shmem) < (2 * (rpmi_uint64_t)a2p_req_queue_size))
 			return NULL;
 	}
 
