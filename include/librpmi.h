@@ -364,6 +364,11 @@ enum rpmi_ras_service_id {
 	RPMI_RAS_SRV_GET_NUM_ERR_SRCS		= 0x02,
 	RPMI_RAS_SRV_GET_ERR_SRCS_ID_LIST	= 0x03,
 	RPMI_RAS_SRV_GET_ERR_SRC_DESC		= 0x04,
+	RPMI_RAS_SRV_ACK_ERR_IRQ		= 0x05,
+	RPMI_RAS_SRV_GET_EINJ_INFO		= 0x06,
+	RPMI_RAS_SRV_GET_EINJ_INST		= 0x07,
+	RPMI_RAS_SRV_EINJ_READ_REG		= 0x08,
+	RPMI_RAS_SRV_EINJ_WRITE_REG		= 0x09,
 	RPMI_RAS_SRV_ID_MAX,
 };
 
@@ -2366,6 +2371,14 @@ struct rpmi_ras_err_src_desc {
 	const rpmi_uint8_t *desc_data;
 };
 
+/** RAS EINJ instruction entry data */
+struct rpmi_ras_einj_inst {
+	/** Total instruction entry size in bytes */
+	rpmi_uint32_t inst_size;
+	/** Pointer to instruction entry data */
+	const rpmi_uint8_t *inst_data;
+};
+
 /** Platform specific RAS Agent operations */
 struct rpmi_ras_platform_ops {
 	/**
@@ -2398,6 +2411,49 @@ struct rpmi_ras_platform_ops {
 	enum rpmi_error (*get_err_src_desc)(void *priv,
 					    rpmi_uint32_t err_src_id,
 					    struct rpmi_ras_err_src_desc *desc);
+
+	/**
+	 * Optional: acknowledge error interrupt for a given error source ID.
+	 * Returns RPMI_SUCCESS on success, RPMI_ERR_INVALID_PARAM if err_src_id
+	 * is invalid, RPMI_ERR_INVALID_STATE if no error indication is pending,
+	 * or other error code. If NULL, service returns RPMI_ERR_NOTSUPP.
+	 */
+	enum rpmi_error (*ack_err_irq)(void *priv, rpmi_uint32_t err_src_id);
+
+	/**
+	 * Optional: get number of EINJ instruction entries available.
+	 * Returns RPMI_SUCCESS on success, RPMI_ERR_NOTSUPP if EINJ is not
+	 * supported, or other error code. If NULL, service returns RPMI_ERR_NOTSUPP.
+	 */
+	enum rpmi_error (*get_einj_info)(void *priv,
+					 rpmi_uint32_t *num_einj_inst);
+
+	/**
+	 * Optional: get EINJ instruction entry at a given index.
+	 * Returns RPMI_SUCCESS on success, RPMI_ERR_INVALID_PARAM if inst_index
+	 * is invalid, or other error code. If NULL, service returns RPMI_ERR_NOTSUPP.
+	 */
+	enum rpmi_error (*get_einj_inst)(void *priv,
+					 rpmi_uint32_t inst_index,
+					 struct rpmi_ras_einj_inst *inst);
+
+	/**
+	 * Optional: read a 64-bit value from a platform-specific EINJ register.
+	 * Returns RPMI_SUCCESS on success, RPMI_ERR_INVALID_PARAM if reg_id is
+	 * invalid, or other error code. If NULL, service returns RPMI_ERR_NOTSUPP.
+	 */
+	enum rpmi_error (*einj_read_reg)(void *priv,
+					 rpmi_uint32_t reg_id,
+					 rpmi_uint64_t *val);
+
+	/**
+	 * Optional: write a 64-bit value to a platform-specific EINJ register.
+	 * Returns RPMI_SUCCESS on success, RPMI_ERR_INVALID_PARAM if reg_id is
+	 * invalid, or other error code. If NULL, service returns RPMI_ERR_NOTSUPP.
+	 */
+	enum rpmi_error (*einj_write_reg)(void *priv,
+					  rpmi_uint32_t reg_id,
+					  rpmi_uint64_t val);
 };
 
 /**
